@@ -1,0 +1,122 @@
+[
+  {
+    "id": "task_compat_appraiser",
+    "task_path": "\\Microsoft\\Windows\\Application Experience\\",
+    "task_name": "Microsoft Compatibility Appraiser",
+    "risk": "safe",
+    "title_tr": "Uyumluluk Telemetri Tarayıcısı (CompatTelRunner)",
+    "title_en": "Microsoft Compatibility Appraiser",
+    "description_tr": "Periyodik olarak CompatTelRunner.exe'yi başlatıp disk ve işlemcide yüksek kullanım sıçramalarına yol açar.",
+    "description_en": "Periodically launches CompatTelRunner.exe, causing noticeable CPU and disk spikes on dual-core CPUs."
+  },
+  {
+    "id": "task_program_data_updater",
+    "task_path": "\\Microsoft\\Windows\\Application Experience\\",
+    "task_name": "ProgramDataUpdater",
+    "risk": "safe",
+    "title_tr": "ProgramData Telemetri Güncelleyici",
+    "title_en": "ProgramDataUpdater",
+    "description_tr": "Uygulama uyumluluk telemetri verilerini toplar.",
+    "description_en": "Collects program telemetry information."
+  },
+  {
+    "id": "task_mare_backup",
+    "task_path": "\\Microsoft\\Windows\\Application Experience\\",
+    "task_name": "MareBackup",
+    "risk": "safe",
+    "title_tr": "MareBackup Telemetri Yedekleme",
+    "title_en": "MareBackup",
+    "description_tr": "Uygulama deneyimi telemetri yedekleme görevi.",
+    "description_en": "Application Experience telemetry backup task."
+  },
+  {
+    "id": "task_ceip_consolidator",
+    "task_path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+    "task_name": "Consolidator",
+    "risk": "safe",
+    "title_tr": "CEIP Deneyim Birleştirici (Consolidator)",
+    "title_en": "CEIP Consolidator",
+    "description_tr": "Müşteri Deneyimi Geliştirme Programı kullanım verilerini derleyip gönderir.",
+    "description_en": "Compiles and sends Customer Experience Improvement Program usage data."
+  },
+  {
+    "id": "task_ceip_usb",
+    "task_path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+    "task_name": "UsbCeip",
+    "risk": "safe",
+    "title_tr": "USB Telemetri Toplayıcı (UsbCeip)",
+    "title_en": "USB CEIP Telemetry",
+    "description_tr": "Bağlı USB cihazları hakkında istatistik toplar.",
+    "description_en": "Collects statistics about connected USB devices."
+  },
+  {
+    "id": "task_autochk_proxy",
+    "task_path": "\\Microsoft\\Windows\\Autochk\\",
+    "task_name": "Proxy",
+    "risk": "safe",
+    "title_tr": "Autochk SQM Veri Toplayıcı",
+    "title_en": "Autochk Proxy",
+    "description_tr": "Disk denetimi SQM telemetri verilerini toplar.",
+    "description_en": "Collects and uploads SQM data for Autochk."
+  },
+  {
+    "id": "task_disk_diag",
+    "task_path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+    "task_name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+    "risk": "safe",
+    "title_tr": "Disk Tanılama Veri Toplayıcı",
+    "title_en": "Disk Diagnostic Data Collector",
+    "description_tr": "Genel disk ve sistem tanılama verilerini Microsoft'a raporlar.",
+    "description_en": "Reports general disk diagnostic information to Microsoft."
+  },
+  {
+    "id": "task_siuf_dmclient",
+    "task_path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+    "task_name": "DmClient",
+    "risk": "safe",
+    "title_tr": "Geri Bildirim İstemi (Siuf DmClient)",
+    "title_en": "Feedback SIUF DmClient",
+    "description_tr": "Windows geri bildirim anket bildirimlerini tetikler.",
+    "description_en": "Triggers Windows feedback prompt notifications."
+  },
+  {
+    "id": "task_flighting_flush",
+    "task_path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\",
+    "task_name": "UsageDataFlushing",
+    "risk": "safe",
+    "title_tr": "Özellik Uçuş Kullanım Verisi (UsageDataFlushing)",
+    "title_en": "FeatureConfig UsageDataFlushing",
+    "description_tr": "A/B özellik deneme kullanım verilerini temizleyip raporlar.",
+    "description_en": "Flushes feature experimentation telemetry."
+  },
+  {
+    "id": "task_flighting_report",
+    "task_path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\",
+    "task_name": "UsageDataReporting",
+    "risk": "safe",
+    "title_tr": "Özellik Uçuş Raporlama (UsageDataReporting)",
+    "title_en": "FeatureConfig UsageDataReporting",
+    "description_tr": "Deneysel özellik kullanım raporlarını gönderir.",
+    "description_en": "Reports experimental feature usage telemetry."
+  },
+  {
+    "id": "task_maps_toast",
+    "task_path": "\\Microsoft\\Windows\\Maps\\",
+    "task_name": "MapsToastTask",
+    "risk": "safe",
+    "title_tr": "Haritalar Bildirim Görevi",
+    "title_en": "Maps Toast Task",
+    "description_tr": "Çevrimdışı harita güncelleme bildirimlerini gösterir.",
+    "description_en": "Displays offline map update notifications."
+  },
+  {
+    "id": "task_family_safety",
+    "task_path": "\\Microsoft\\Windows\\Shell\\",
+    "task_name": "FamilySafetyMonitor",
+    "risk": "moderate",
+    "title_tr": "Aile Güvenliği İzleyicisi",
+    "title_en": "Family Safety Monitor",
+    "description_tr": "Microsoft Ebeveyn Denetimi kullanmıyorsanız kapatılabilir.",
+    "description_en": "Safe to disable if you do not use Microsoft Family Safety parental controls."
+  }
+]

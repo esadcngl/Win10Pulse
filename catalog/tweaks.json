@@ -1,0 +1,318 @@
+[
+  {
+    "id": "tweak_news_interests",
+    "category": "desktop",
+    "risk": "safe",
+    "requires_explorer_restart": true,
+    "title_tr": "Haberler ve İlgi Alanları Widget'ını Kapat",
+    "title_en": "Disable News and Interests Widget",
+    "description_tr": "Görev çubuğundaki hava durumu/haber akışını kapatır. Windows 10'da explorer.exe bellek sızıntısının (1+ GB RAM) ana sebebini giderir.",
+    "description_en": "Turns off the taskbar News and Interests feed, fixing a notorious Windows 10 explorer.exe memory leak.",
+    "impact_tr": "explorer.exe RAM kullanımını ciddi biçimde düşürür.",
+    "impact_en": "Significantly lowers explorer.exe RAM footprint.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Feeds",
+        "name": "ShellFeedsTaskbarViewMode",
+        "value_type": "DWORD",
+        "apply_value": 2,
+        "default_value": 0
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+        "name": "EnableFeeds",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_search_highlights",
+    "category": "desktop",
+    "risk": "safe",
+    "requires_explorer_restart": true,
+    "title_tr": "Arama Vurguları ve Bing Web Aramasını Kapat",
+    "title_en": "Disable Search Highlights & Bing Web Search",
+    "description_tr": "Görev çubuğundaki arama kutusunun web görsellerini ve Bing sonuçlarını kapatır; aramayı yalnızca yerel dosya ve uygulamalara odaklar.",
+    "description_en": "Disables Search Highlights artwork and Bing web queries in Start Search, making local search faster and lighter.",
+    "impact_tr": "SearchApp.exe RAM/ağ kullanımını düşürür ve Başlat aramasını hızlandırır.",
+    "impact_en": "Reduces SearchApp.exe RAM/network usage and speeds up local search.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDynamicSearchBoxEnabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableSearchBoxSuggestions",
+        "value_type": "DWORD",
+        "apply_value": 1,
+        "default_value": 0
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "BingSearchEnabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_background_uwp",
+    "category": "performance",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Arka Plan UWP Uygulamalarını Kapat",
+    "title_en": "Disable Background UWP Apps",
+    "description_tr": "Microsoft Store uygulamalarının kapalıyken arka planda çalışmasını durdurur. Normal masaüstü (.exe) programlarını etkilemez.",
+    "description_en": "Prevents Microsoft Store (UWP) apps from running in the background. Does not affect standard .exe desktop apps.",
+    "impact_tr": "Boşta RAM, CPU ve dizüstü pil tüketimini azaltır.",
+    "impact_en": "Lowers idle RAM, CPU, and laptop battery drain.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+        "name": "GlobalUserDisabled",
+        "value_type": "DWORD",
+        "apply_value": 1,
+        "default_value": 0
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "BackgroundAppGlobalToggle",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_game_dvr",
+    "category": "performance",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Game DVR Arka Plan Kaydını Kapat",
+    "title_en": "Disable Game DVR Background Capture",
+    "description_tr": "Xbox Game Bar'ın arka planda sürekli video tamponlamasını kapatır.",
+    "description_en": "Disables Xbox Game Bar background gameplay recording.",
+    "impact_tr": "Özellikle 2 çekirdekli işlemci ve dahili GPU'da takılmaları azaltır.",
+    "impact_en": "Reduces GPU/CPU overhead on dual-core and integrated graphics laptops.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "System\\GameConfigStore",
+        "name": "GameDVR_Enabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AppCaptureEnabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+        "name": "AllowGameDVR",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_delivery_opt_p2p",
+    "category": "network",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Teslim İyileştirme P2P Paylaşımını Kapat",
+    "title_en": "Disable Delivery Optimization P2P",
+    "description_tr": "Windows Update'in bilgisayarınızı diğer bilgisayarlara güncelleme yüklemek için (P2P) kullanmasını durdurur; indirmeler yalnızca HTTP üzerinden yapılır.",
+    "description_en": "Stops Windows from uploading updates peer-to-peer while keeping normal HTTP Windows Updates working.",
+    "impact_tr": "Arka plan ağ ve disk okuma yükünü keser.",
+    "impact_en": "Eliminates background P2P bandwidth and disk usage.",
+    "entries": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config",
+        "name": "DODownloadMode",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_transparency",
+    "category": "visuals",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Saydamlık (Acrylic) Efektlerini Kapat",
+    "title_en": "Disable UI Transparency Effects",
+    "description_tr": "Başlat menüsü, görev çubuğu ve pencerelerdeki bulanıklık/saydamlık efektlerini kapatır.",
+    "description_en": "Turns off Acrylic blur and transparency effects across the Windows shell.",
+    "impact_tr": "Dahili Intel HD GPU'da arayüz akıcılığını hissedilir biçimde artırır.",
+    "impact_en": "Makes window transitions noticeably snappier on integrated GPUs.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "EnableTransparency",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_telemetry_policy",
+    "category": "privacy",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Telemetri & Reklam Kimliği Politikalarını Kısıtla",
+    "title_en": "Restrict Telemetry & Advertising ID",
+    "description_tr": "Tanılama verilerini minimum düzeye indirir, reklam kimliğini ve tüketici öneri/uygulama kurulumlarını kapatır.",
+    "description_en": "Sets diagnostic data to minimum, disables Advertising ID, and turns off silent consumer app suggestions.",
+    "impact_tr": "Arka plan gizlilik/telemetri trafiğini ve otomatik önerilen uygulama kurulumlarını engeller.",
+    "impact_en": "Stops background telemetry chatter and silent consumer app installs.",
+    "entries": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowTelemetry",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "name": "Enabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableWindowsConsumerFeatures",
+        "value_type": "DWORD",
+        "apply_value": 1,
+        "default_value": 0
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SilentInstalledAppsEnabled",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_activity_history",
+    "category": "privacy",
+    "risk": "safe",
+    "requires_explorer_restart": false,
+    "title_tr": "Etkinlik Geçmişini Kapat",
+    "title_en": "Disable Activity History",
+    "description_tr": "Windows'un açtığınız dosya ve uygulama geçmişini toplayıp Microsoft hesabına eşitlemesini kapatır.",
+    "description_en": "Stops Windows from collecting and syncing your app/file activity history.",
+    "impact_tr": "Arka plan izleme kaydını kapatır.",
+    "impact_en": "Eliminates background activity logging.",
+    "entries": [
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableActivityFeed",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "PublishUserActivities",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "UploadUserActivities",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  },
+  {
+    "id": "tweak_taskbar_search_icon",
+    "category": "desktop",
+    "risk": "safe",
+    "requires_explorer_restart": true,
+    "title_tr": "Arama Kutusunu Simgeye Küçült",
+    "title_en": "Compact Taskbar Search to Icon",
+    "description_tr": "Geniş görev çubuğu arama kutusunu sade arama simgesine çevirir.",
+    "description_en": "Switches the wide taskbar search box to a clean magnifying-glass icon.",
+    "impact_tr": "Görev çubuğunu sadeleştirir.",
+    "impact_en": "Declutters the Windows 10 taskbar.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "SearchboxTaskbarMode",
+        "value_type": "DWORD",
+        "apply_value": 1,
+        "default_value": 2
+      }
+    ]
+  },
+  {
+    "id": "tweak_visual_animations",
+    "category": "visuals",
+    "risk": "safe",
+    "requires_explorer_restart": true,
+    "title_tr": "Pencere Küçültme/Büyütme Animasyonlarını Kapat",
+    "title_en": "Disable Window Minimize/Maximize Animations",
+    "description_tr": "Pencere açılma/küçültme ve görev çubuğu kayma animasyonlarını kapatarak anlık tepki verir.",
+    "description_en": "Turns off window minimize/maximize and taskbar animations for instant UI responsiveness.",
+    "impact_tr": "Eski işlemcilerde masaüstü geçişlerini hızlandırır.",
+    "impact_en": "Makes desktop interactions feel instantaneous on dual-core CPUs.",
+    "entries": [
+      {
+        "hive": "HKCU",
+        "path": "Control Panel\\Desktop\\WindowMetrics",
+        "name": "MinAnimate",
+        "value_type": "SZ",
+        "apply_value": "0",
+        "default_value": "1"
+      },
+      {
+        "hive": "HKCU",
+        "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAnimations",
+        "value_type": "DWORD",
+        "apply_value": 0,
+        "default_value": 1
+      }
+    ]
+  }
+]

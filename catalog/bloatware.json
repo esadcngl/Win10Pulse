@@ -1,0 +1,281 @@
+[
+  {
+    "package_name": "Microsoft.Copilot",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Microsoft Copilot",
+    "title_en": "Microsoft Copilot",
+    "description_tr": "Windows 10'a sonradan eklenen Copilot web uygulaması.",
+    "description_en": "Web-wrapped Copilot app bundled on Windows 10."
+  },
+  {
+    "package_name": "Microsoft.GetHelp",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Yardım Alın (Get Help)",
+    "title_en": "Get Help",
+    "description_tr": "Microsoft destek sohbet uygulaması.",
+    "description_en": "Microsoft support assistant app."
+  },
+  {
+    "package_name": "Microsoft.Getstarted",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "İpuçları (Tips)",
+    "title_en": "Microsoft Tips",
+    "description_tr": "Windows başlangıç ipuçları ve bildirimleri.",
+    "description_en": "Windows onboarding tips and prompts."
+  },
+  {
+    "package_name": "Microsoft.WindowsFeedbackHub",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Geri Bildirim Merkezi",
+    "title_en": "Feedback Hub",
+    "description_tr": "Microsoft'a hata ve geri bildirim gönderme aracı.",
+    "description_en": "Diagnostic feedback submission app."
+  },
+  {
+    "package_name": "Microsoft.Microsoft3DViewer",
+    "category": "creative",
+    "risk": "safe",
+    "title_tr": "3B Görüntüleyici (3D Viewer)",
+    "title_en": "3D Viewer",
+    "description_tr": "3 boyutlu model görüntüleyici; çoğu kullanıcı için gereksizdir.",
+    "description_en": "3D model viewer rarely used by most users."
+  },
+  {
+    "package_name": "Microsoft.MSPaint",
+    "category": "creative",
+    "risk": "safe",
+    "title_tr": "Paint 3D",
+    "title_en": "Paint 3D",
+    "description_tr": "Klasik Paint'i etkilemeden yalnızca Paint 3D uygulamasını kaldırır.",
+    "description_en": "Removes Paint 3D without touching classic MSPaint."
+  },
+  {
+    "package_name": "Microsoft.3DBuilder",
+    "category": "creative",
+    "risk": "safe",
+    "title_tr": "3D Builder",
+    "title_en": "3D Builder",
+    "description_tr": "3B yazdırma ve modelleme aracı.",
+    "description_en": "3D printing and modeling app."
+  },
+  {
+    "package_name": "Microsoft.MixedReality.Portal",
+    "category": "creative",
+    "risk": "safe",
+    "title_tr": "Karma Gerçeklik Portalı",
+    "title_en": "Mixed Reality Portal",
+    "description_tr": "VR/AR başlığı kullanmıyorsanız tamamen gereksizdir.",
+    "description_en": "Unnecessary without a Windows Mixed Reality VR headset."
+  },
+  {
+    "package_name": "Microsoft.Wallet",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Microsoft Cüzdan",
+    "title_en": "Microsoft Pay / Wallet",
+    "description_tr": "Kullanılmayan dijital ödeme cüzdanı.",
+    "description_en": "Deprecated Microsoft Pay wallet app."
+  },
+  {
+    "package_name": "Microsoft.YourPhone",
+    "category": "communication",
+    "risk": "safe",
+    "title_tr": "Telefonunuz (Phone Link)",
+    "title_en": "Phone Link",
+    "description_tr": "Android/iOS telefon bağlama uygulaması.",
+    "description_en": "Smartphone linking companion app."
+  },
+  {
+    "package_name": "microsoft.windowscommunicationsapps",
+    "category": "communication",
+    "risk": "moderate",
+    "title_tr": "Posta ve Takvim (HxOutlook Arka Planını Kapatır)",
+    "title_en": "Mail and Calendar (Stops HxOutlook background)",
+    "description_tr": "Yerleşik Posta/Takvim uygulaması. Kaldırıldığında arka planda çalışan HxOutlook, HxAccounts ve HxTsr süreçleri tamamen durur.",
+    "description_en": "Built-in Mail & Calendar. Removing stops HxOutlook, HxAccounts, and HxTsr background processes."
+  },
+  {
+    "package_name": "Microsoft.People",
+    "category": "communication",
+    "risk": "safe",
+    "title_tr": "Kişiler (People)",
+    "title_en": "Microsoft People",
+    "description_tr": "Yerleşik rehber uygulaması.",
+    "description_en": "Built-in contacts app."
+  },
+  {
+    "package_name": "Microsoft.SkypeApp",
+    "category": "communication",
+    "risk": "safe",
+    "title_tr": "Skype",
+    "title_en": "Skype",
+    "description_tr": "Ön yüklü Skype UWP uygulaması.",
+    "description_en": "Pre-installed Skype Store app."
+  },
+  {
+    "package_name": "Microsoft.BingWeather",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "MSN Hava Durumu",
+    "title_en": "Bing Weather",
+    "description_tr": "Ön yüklü hava durumu uygulaması.",
+    "description_en": "Pre-installed weather app."
+  },
+  {
+    "package_name": "Microsoft.BingNews",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "MSN Haberler",
+    "title_en": "Bing News",
+    "description_tr": "Ön yüklü haber uygulaması.",
+    "description_en": "Pre-installed news app."
+  },
+  {
+    "package_name": "Microsoft.BingFinance",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "MSN Finans",
+    "title_en": "Bing Finance",
+    "description_tr": "Ön yüklü finans uygulaması.",
+    "description_en": "Pre-installed finance app."
+  },
+  {
+    "package_name": "Microsoft.BingSports",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "MSN Spor",
+    "title_en": "Bing Sports",
+    "description_tr": "Ön yüklü spor uygulaması.",
+    "description_en": "Pre-installed sports app."
+  },
+  {
+    "package_name": "Microsoft.MicrosoftSolitaireCollection",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Microsoft Solitaire Collection",
+    "title_en": "Microsoft Solitaire Collection",
+    "description_tr": "Reklamlı ön yüklü kart oyunları paketi.",
+    "description_en": "Pre-installed Solitaire games bundle."
+  },
+  {
+    "package_name": "Microsoft.ZuneVideo",
+    "category": "media",
+    "risk": "safe",
+    "title_tr": "Filmler ve TV",
+    "title_en": "Movies & TV",
+    "description_tr": "VLC veya başka oynatıcı kullanıyorsanız kaldırılabilir.",
+    "description_en": "Safe to remove if you use VLC or another media player."
+  },
+  {
+    "package_name": "Microsoft.ZuneMusic",
+    "category": "media",
+    "risk": "safe",
+    "title_tr": "Groove Müzik",
+    "title_en": "Groove Music",
+    "description_tr": "Eski yerleşik müzik oynatıcı.",
+    "description_en": "Legacy built-in music player."
+  },
+  {
+    "package_name": "Microsoft.XboxApp",
+    "category": "xbox",
+    "risk": "moderate",
+    "title_tr": "Xbox Konsol Yardımcısı",
+    "title_en": "Xbox Console Companion",
+    "description_tr": "Xbox / Game Pass kullanmıyorsanız güvenle kaldırılabilir.",
+    "description_en": "Safe to remove if you do not use Xbox or Game Pass."
+  },
+  {
+    "package_name": "Microsoft.XboxGamingOverlay",
+    "category": "xbox",
+    "risk": "moderate",
+    "title_tr": "Xbox Game Bar (Gaming Overlay)",
+    "title_en": "Xbox Game Bar Overlay",
+    "description_tr": "Oyun içi Win+G arayüzü; kullanmıyorsanız kaldırılabilir.",
+    "description_en": "In-game Win+G overlay; removable if unused."
+  },
+  {
+    "package_name": "Microsoft.XboxGameOverlay",
+    "category": "xbox",
+    "risk": "moderate",
+    "title_tr": "Xbox Game Overlay",
+    "title_en": "Xbox Game Overlay",
+    "description_tr": "Xbox oyun arayüzü bileşeni.",
+    "description_en": "Xbox game overlay component."
+  },
+  {
+    "package_name": "Microsoft.XboxIdentityProvider",
+    "category": "xbox",
+    "risk": "moderate",
+    "title_tr": "Xbox Kimlik Sağlayıcı",
+    "title_en": "Xbox Identity Provider",
+    "description_tr": "Xbox/Minecraft/Store oyun oturumu içindir; kullanmıyorsanız kaldırılabilir.",
+    "description_en": "Handles Xbox/Minecraft sign-in; keep if you play Microsoft Store games."
+  },
+  {
+    "package_name": "Microsoft.XboxSpeechToTextOverlay",
+    "category": "xbox",
+    "risk": "safe",
+    "title_tr": "Xbox Konuşmayı Metne Çevirme",
+    "title_en": "Xbox Speech To Text Overlay",
+    "description_tr": "Xbox oyun içi dikte katmanı.",
+    "description_en": "Xbox in-game dictation overlay."
+  },
+  {
+    "package_name": "Microsoft.Xbox.TCUI",
+    "category": "xbox",
+    "risk": "moderate",
+    "title_tr": "Xbox Live Oyun İçi Deneyim (TCUI)",
+    "title_en": "Xbox Live In-Game Experience",
+    "description_tr": "Xbox oyun içi arkadaş/başarım arayüzü.",
+    "description_en": "Xbox Live in-game UI component."
+  },
+  {
+    "package_name": "Microsoft.MicrosoftStickyNotes",
+    "category": "utility",
+    "risk": "moderate",
+    "title_tr": "Yapışkan Notlar (Sticky Notes)",
+    "title_en": "Sticky Notes",
+    "description_tr": "Kullanmıyorsanız kaldırabilirsiniz.",
+    "description_en": "Optional desktop sticky notes app."
+  },
+  {
+    "package_name": "Microsoft.WindowsAlarms",
+    "category": "utility",
+    "risk": "moderate",
+    "title_tr": "Alarmlar ve Saat",
+    "title_en": "Alarms & Clock",
+    "description_tr": "Masaüstü kronometre/alarm uygulaması.",
+    "description_en": "Optional clock and alarm app."
+  },
+  {
+    "package_name": "Microsoft.WindowsSoundRecorder",
+    "category": "utility",
+    "risk": "moderate",
+    "title_tr": "Ses Kaydedicisi",
+    "title_en": "Voice Recorder",
+    "description_tr": "Basit ses kayıt uygulaması.",
+    "description_en": "Optional voice recorder app."
+  },
+  {
+    "package_name": "Microsoft.WindowsCamera",
+    "category": "utility",
+    "risk": "moderate",
+    "title_tr": "Windows Kamera",
+    "title_en": "Windows Camera",
+    "description_tr": "Yerleşik kamera uygulaması (tarayıcı/Zoom kameralarını etkilemez).",
+    "description_en": "Built-in camera app (does not affect browser/Zoom webcams)."
+  },
+  {
+    "package_name": "Microsoft.MicrosoftOfficeHub",
+    "category": "bloat",
+    "risk": "safe",
+    "title_tr": "Microsoft 365 / Office Hub",
+    "title_en": "Microsoft Office Hub",
+    "description_tr": "Office tanıtım ve kısayol uygulaması (kurulu Word/Excel'i etkilemez).",
+    "description_en": "Office promo launcher (does not affect installed desktop Office)."
+  }
+]
