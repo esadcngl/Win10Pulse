@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Info, Search } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RiskBadge } from "../components/RiskBadge";
 import type { Lang, ServiceStatusView, SystemOverview } from "../types";
 
@@ -17,16 +17,18 @@ export function ServicesPage({ lang, services, overview, busyId, onChangeMode }:
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  const filtered = services.filter((s) => {
-    if (riskFilter !== "all" && s.risk !== riskFilter) return false;
-    if (!query.trim()) return true;
-    const q = query.toLowerCase();
-    return (
-      s.service_name.toLowerCase().includes(q) ||
-      s.title_tr.toLowerCase().includes(q) ||
-      s.title_en.toLowerCase().includes(q)
-    );
-  });
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return services.filter((s) => {
+      if (riskFilter !== "all" && s.risk !== riskFilter) return false;
+      if (!q) return true;
+      return (
+        s.service_name.toLowerCase().includes(q) ||
+        s.title_tr.toLowerCase().includes(q) ||
+        s.title_en.toLowerCase().includes(q)
+      );
+    });
+  }, [services, riskFilter, query]);
 
   return (
     <div className="space-y-5">
@@ -86,7 +88,7 @@ export function ServicesPage({ lang, services, overview, busyId, onChangeMode }:
           return (
             <div
               key={svc.id}
-              className="rounded-xl border border-slate-800 bg-surface-900 p-4 transition hover:border-slate-700"
+              className="rounded-xl border border-slate-800 bg-surface-900 p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">

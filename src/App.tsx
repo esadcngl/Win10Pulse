@@ -4,11 +4,13 @@ import {
   HardDrive,
   History,
   LayoutDashboard,
+  Loader2,
   PackageX,
+  RefreshCw,
   ServerCog,
   Sliders,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, isTauriRuntime } from "./lib/api";
 import { BloatwarePage } from "./pages/BloatwarePage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -45,9 +47,11 @@ type TabId =
 export default function App() {
   const [tab, setTab] = useState<TabId>("dashboard");
   const [lang, setLang] = useState<Lang>("tr");
-  const [loading, setLoading] = useState(false);
+  const [loadingTabs, setLoadingTabs] = useState<Record<string, boolean>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const loadedTabsRef = useRef<Set<TabId>>(new Set());
 
   const [overview, setOverview] = useState<SystemOverview | null>(null);
   const [services, setServices] = useState<ServiceStatusView[]>([]);
@@ -62,52 +66,99 @@ export default function App() {
 
   const showToast = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
-    setTimeout(() => setToast(null), 4500);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 4500);
   }, []);
 
-  const refreshAll = useCallback(async () => {
-    if (!isTauriRuntime()) return;
-    setLoading(true);
-    try {
-      const [ov, sv, bl, tk, tw, pp, ed, df, st, hi] = await Promise.all([
-        api.getSystemOverview(),
-        api.listServices(),
-        api.listBloatware(),
-        api.listTasks(),
-        api.listTweaks(),
-        api.listPowerPlans(),
-        api.getEdgeStatus(),
-        api.getDefenderStatus(),
-        api.getStorageIndexing(),
-        api.listHistory(),
-      ]);
-      setOverview(ov);
-      setServices(sv);
-      setBloatware(bl);
-      setTasks(tk);
-      setTweaks(tw);
-      setPowerPlans(pp);
-      setEdgeStatus(ed);
-      setDefender(df);
-      setStorage(st);
-      setHistory(hi);
-    } catch (e) {
-      showToast("err", String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [showToast]);
+  const loadTab = useCallback(
+    async (target: TabId, force = false) => {
+      if (!isTauriRuntime()) return;
+      if (!force && loadedTabsRef.current.has(target)) return;
 
+      setLoadingTabs((prev) => ({ ...prev, [target]: true }));
+      try {
+        switch (target) {
+          case "dashboard": {
+            const ov = await api.getSystemOverview();
+            setOverview(ov);
+            break;
+          }
+          case "services": {
+            const sv = await api.listServices();
+            setServices(sv);
+            break;
+          }
+          case "bloatware": {
+            const bl = await api.listBloatware();
+            setBloatware(bl);
+            break;
+          }
+          case "tasks": {
+            const tk = await api.listTasks();
+            setTasks(tk);
+            break;
+          }
+          case "desktop": {
+            const [tw, pp] = await Promise.all([api.listTweaks(), api.listPowerPlans()]);
+            setTweaks(tw);
+            setPowerPlans(pp);
+            break;
+          }
+          case "edge": {
+            const ed = await api.getEdgeStatus();
+            setEdgeStatus(ed);
+            break;
+          }
+          case "defender_storage": {
+            const [df, st] = await Promise.all([
+              api.getDefenderStatus(),
+              api.getStorageIndexing(),
+            ]);
+            setDefender(df);
+            setStorage(st);
+            break;
+          }
+          case "history": {
+            const hi = await api.listHistory();
+            setHistory(hi);
+            break;
+          }
+        }
+        loadedTabsRef.current.add(target);
+      } catch (e) {
+        showToast("err", String(e));
+      } finally {
+        setLoadingTabs((prev) => ({ ...prev, [target]: false }));
+      }
+    },
+    [showToast]
+  );
+
+  // Lazy-load ONLY the currently active tab on mount or tab change
   useEffect(() => {
-    refreshAll();
-  }, [refreshAll]);
+    loadTab(tab, false);
+  }, [tab, loadTab]);
 
-  const runAction = async (id: string, fn: () => Promise<string>) => {
+  const invalidateTabs = (targets: TabId[]) => {
+    for (const t of targets) {
+      loadedTabsRef.current.delete(t);
+    }
+  };
+
+  const runAction = async (
+    id: string,
+    fn: () => Promise<string>,
+    refreshNow: TabId[],
+    markStale: TabId[] = []
+  ) => {
     setBusyId(id);
     try {
       const msg = await fn();
       showToast("ok", msg);
-      await refreshAll();
+      invalidateTabs(markStale);
+      await Promise.all(refreshNow.map((t) => loadTab(t, true)));
     } catch (e) {
       showToast("err", String(e));
     } finally {
@@ -116,6 +167,8 @@ export default function App() {
   };
 
   const tr = lang === "tr";
+  const isCurrentTabLoading = !!loadingTabs[tab];
+
   const navItems: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
     { id: "dashboard", label: tr ? "Sistem Özeti" : "Overview", icon: LayoutDashboard },
     { id: "services", label: tr ? "Hizmetler" : "Services", icon: ServerCog },
@@ -143,7 +196,7 @@ export default function App() {
           />
           <div>
             <div className="text-base font-bold tracking-tight text-white">Win10Pulse</div>
-            <div className="text-[11px] text-slate-400">v0.1.0 • MIT Open Source</div>
+            <div className="text-[11px] text-slate-400">v0.1.1 • MIT Open Source</div>
           </div>
         </div>
 
@@ -155,7 +208,7 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                   active
                     ? "bg-sky-600/20 text-sky-300 border border-sky-500/30"
                     : "text-slate-300 hover:bg-surface-800 hover:text-white border border-transparent"
@@ -163,12 +216,28 @@ export default function App() {
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="truncate">{item.label}</span>
+                {loadingTabs[item.id] && (
+                  <Loader2 className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin text-sky-400" />
+                )}
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-800 p-3">
+        <div className="border-t border-slate-800 p-3 space-y-2">
+          {isTauriRuntime() && tab !== "dashboard" && (
+            <button
+              onClick={() => loadTab(tab, true)}
+              disabled={isCurrentTabLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-surface-950 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-surface-800 disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isCurrentTabLoading ? "animate-spin" : ""}`}
+              />
+              {tr ? "Sekmeyi Yenile" : "Refresh Tab"}
+            </button>
+          )}
+
           <div className="flex items-center justify-between rounded-lg bg-surface-950 px-3 py-2 text-xs">
             <span className="text-slate-400">{tr ? "Dil / Language" : "Language"}</span>
             <div className="inline-flex gap-1">
@@ -198,6 +267,15 @@ export default function App() {
           </div>
         )}
 
+        {isCurrentTabLoading && !loadedTabsRef.current.has(tab) && (
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-slate-800 bg-surface-900 px-4 py-2.5 text-xs text-slate-300">
+            <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+            <span>
+              {tr ? "Sistem verileri arka planda okunuyor..." : "Reading live Windows state..."}
+            </span>
+          </div>
+        )}
+
         {toast && (
           <div
             className={`fixed bottom-5 right-5 z-50 max-w-md rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
@@ -214,12 +292,18 @@ export default function App() {
           <DashboardPage
             lang={lang}
             overview={overview}
-            loading={loading}
-            onRefresh={refreshAll}
+            loading={!!loadingTabs.dashboard}
+            onRefresh={() => loadTab("dashboard", true)}
             onCreateRestorePoint={() =>
-              runAction("restore", () => api.createRestorePoint("Win10Pulse Manual Backup"))
+              runAction(
+                "restore",
+                () => api.createRestorePoint("Win10Pulse Manual Backup"),
+                []
+              )
             }
-            onRestartExplorer={() => runAction("explorer", api.restartExplorer)}
+            onRestartExplorer={() =>
+              runAction("explorer", api.restartExplorer, ["dashboard"])
+            }
             onNavigate={(t) => setTab(t as TabId)}
           />
         )}
@@ -231,7 +315,12 @@ export default function App() {
             overview={overview}
             busyId={busyId}
             onChangeMode={(id, mode) =>
-              runAction(id, () => api.setServiceMode(id, mode))
+              runAction(
+                id,
+                () => api.setServiceMode(id, mode),
+                ["services"],
+                ["history", "dashboard"]
+              )
             }
           />
         )}
@@ -242,7 +331,12 @@ export default function App() {
             items={bloatware}
             busyId={busyId}
             onRemove={(pkg, prov) =>
-              runAction(pkg, () => api.removeBloatware(pkg, prov))
+              runAction(
+                pkg,
+                () => api.removeBloatware(pkg, prov),
+                ["bloatware"],
+                ["dashboard"]
+              )
             }
           />
         )}
@@ -253,7 +347,12 @@ export default function App() {
             tasks={tasks}
             busyId={busyId}
             onToggle={(id, enabled) =>
-              runAction(id, () => api.setTaskEnabled(id, enabled))
+              runAction(
+                id,
+                () => api.setTaskEnabled(id, enabled),
+                ["tasks"],
+                ["history"]
+              )
             }
           />
         )}
@@ -265,12 +364,19 @@ export default function App() {
             powerPlans={powerPlans}
             busyId={busyId}
             onToggleTweak={(id, apply) =>
-              runAction(id, () => api.setTweak(id, apply))
+              runAction(
+                id,
+                () => api.setTweak(id, apply),
+                ["desktop"],
+                ["history"]
+              )
             }
             onSetPowerPlan={(guid) =>
-              runAction(guid, () => api.setPowerPlan(guid))
+              runAction(guid, () => api.setPowerPlan(guid), ["desktop"])
             }
-            onRestartExplorer={() => runAction("explorer", api.restartExplorer)}
+            onRestartExplorer={() =>
+              runAction("explorer", api.restartExplorer, [], ["dashboard"])
+            }
           />
         )}
 
@@ -280,10 +386,20 @@ export default function App() {
             status={edgeStatus}
             busy={busyId !== null}
             onToggleBackground={(disable) =>
-              runAction("edge_bg", () => api.setEdgeBackground(disable))
+              runAction(
+                "edge_bg",
+                () => api.setEdgeBackground(disable),
+                ["edge"],
+                ["history"]
+              )
             }
             onUninstall={(allow) =>
-              runAction("edge_rm", () => api.uninstallEdge(allow))
+              runAction(
+                "edge_rm",
+                () => api.uninstallEdge(allow),
+                ["edge"],
+                ["history", "bloatware"]
+              )
             }
           />
         )}
@@ -295,23 +411,49 @@ export default function App() {
             storage={storage}
             busy={busyId !== null}
             onSaveDefender={(cpu, idle) =>
-              runAction("def_perf", () => api.setDefenderPerformance(cpu, idle))
+              runAction(
+                "def_perf",
+                () => api.setDefenderPerformance(cpu, idle),
+                ["defender_storage"],
+                ["history"]
+              )
             }
             onAddExclusion={(p) =>
-              runAction("def_add", () => api.addDefenderExclusion(p))
+              runAction(
+                "def_add",
+                () => api.addDefenderExclusion(p),
+                ["defender_storage"]
+              )
             }
             onRemoveExclusion={(p) =>
-              runAction("def_rm", () => api.removeDefenderExclusion(p))
+              runAction(
+                "def_rm",
+                () => api.removeDefenderExclusion(p),
+                ["defender_storage"]
+              )
             }
-            onOpenSecurity={() => runAction("def_open", api.openWindowsSecurity)}
+            onOpenSecurity={() => runAction("def_open", api.openWindowsSecurity, [])}
             onToggleDriveIndexing={(drive, enabled) =>
-              runAction(drive, () => api.setDriveIndexing(drive, enabled))
+              runAction(
+                drive,
+                () => api.setDriveIndexing(drive, enabled),
+                ["defender_storage"],
+                ["history", "dashboard"]
+              )
             }
             onSetWSearch={(mode) =>
-              runAction("wsearch", () => api.setWSearchMode(mode))
+              runAction(
+                "wsearch",
+                () => api.setWSearchMode(mode),
+                ["defender_storage"]
+              )
             }
             onToggleNtfsLastAccess={(disable) =>
-              runAction("ntfs", () => api.setNtfsLastAccess(disable))
+              runAction(
+                "ntfs",
+                () => api.setNtfsLastAccess(disable),
+                ["defender_storage"]
+              )
             }
           />
         )}
@@ -321,9 +463,16 @@ export default function App() {
             lang={lang}
             records={history}
             busyId={busyId}
-            onUndo={(id) => runAction(id, () => api.undoRecord(id))}
+            onUndo={(id) =>
+              runAction(
+                id,
+                () => api.undoRecord(id),
+                ["history"],
+                ["services", "tasks", "desktop", "edge", "defender_storage", "dashboard"]
+              )
+            }
             onCreateRestorePoint={() =>
-              runAction("restore", () => api.createRestorePoint("Win10Pulse Backup"))
+              runAction("restore", () => api.createRestorePoint("Win10Pulse Backup"), [])
             }
           />
         )}

@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
+#[cfg(windows)]
+use winreg::enums::*;
+#[cfg(windows)]
+use winreg::RegKey;
+
 use crate::engine::backup::record_change;
 use crate::engine::ps::{ps_quote, run_powershell};
 
@@ -43,10 +48,7 @@ fn detect_alternative_browsers() -> Vec<String> {
             "Vivaldi",
             &[r"C:\Program Files\Vivaldi\Application\vivaldi.exe"],
         ),
-        (
-            "Opera",
-            &[r"C:\Program Files\Opera\opera.exe"],
-        ),
+        ("Opera", &[r"C:\Program Files\Opera\opera.exe"]),
     ];
 
     let mut found = Vec::new();
@@ -58,10 +60,22 @@ fn detect_alternative_browsers() -> Vec<String> {
 
     if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
         let user_checks = [
-            ("Google Chrome", format!(r"{local_app_data}\Google\Chrome\Application\chrome.exe")),
-            ("Brave", format!(r"{local_app_data}\BraveSoftware\Brave-Browser\Application\brave.exe")),
-            ("Vivaldi", format!(r"{local_app_data}\Vivaldi\Application\vivaldi.exe")),
-            ("Opera", format!(r"{local_app_data}\Programs\Opera\opera.exe")),
+            (
+                "Google Chrome",
+                format!(r"{local_app_data}\Google\Chrome\Application\chrome.exe"),
+            ),
+            (
+                "Brave",
+                format!(r"{local_app_data}\BraveSoftware\Brave-Browser\Application\brave.exe"),
+            ),
+            (
+                "Vivaldi",
+                format!(r"{local_app_data}\Vivaldi\Application\vivaldi.exe"),
+            ),
+            (
+                "Opera",
+                format!(r"{local_app_data}\Programs\Opera\opera.exe"),
+            ),
         ];
         for (name, p) in user_checks {
             if Path::new(&p).exists() && !found.iter().any(|f| f == name) {
@@ -91,45 +105,77 @@ fn find_edge_setup_exe() -> Option<(String, String)> {
     None
 }
 
+#[cfg(windows)]
+fn read_webview2_version() -> Option<String> {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    if let Ok(key) = hklm.open_subkey(
+        r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    ) {
+        if let Ok(v) = key.get_value::<String, _>("pv") {
+            if !v.trim().is_empty() {
+                return Some(v);
+            }
+        }
+    }
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    if let Ok(key) = hkcu.open_subkey(
+        r"Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    ) {
+        if let Ok(v) = key.get_value::<String, _>("pv") {
+            if !v.trim().is_empty() {
+                return Some(v);
+            }
+        }
+    }
+    None
+}
+
+#[cfg(not(windows))]
+fn read_webview2_version() -> Option<String> {
+    None
+}
+
+#[cfg(windows)]
+fn read_edge_policy_flags() -> (bool, bool, bool) {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let (sb, bg) = match hklm.open_subkey(r"SOFTWARE\Policies\Microsoft\Edge") {
+        Ok(k) => (
+            k.get_value::<u32, _>("StartupBoostEnabled").ok() == Some(0),
+            k.get_value::<u32, _>("BackgroundModeEnabled").ok() == Some(0),
+        ),
+        Err(_) => (false, false),
+    };
+    let ub = match hklm.open_subkey(r"SOFTWARE\Microsoft\EdgeUpdate") {
+        Ok(k) => k.get_value::<u32, _>("DoNotUpdateToEdgeWithChromium").ok() == Some(1),
+        Err(_) => false,
+    };
+    (sb, bg, ub)
+}
+
+#[cfg(not(windows))]
+fn read_edge_policy_flags() -> (bool, bool, bool) {
+    (false, false, false)
+}
+
+/// Fast, zero-PowerShell status check (< 1 ms via native winreg + filesystem).
 pub fn get_edge_status() -> EdgeStatus {
     let edge_info = find_edge_setup_exe();
     let edge_installed = edge_info.is_some()
         || Path::new(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe").exists();
     let edge_version = edge_info.map(|(v, _)| v);
 
-    let wv2_script = r#"
-$p1 = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-$p2 = 'HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-$v = (Get-ItemProperty $p1 -ErrorAction SilentlyContinue).pv
-if (-not $v) { $v = (Get-ItemProperty $p2 -ErrorAction SilentlyContinue).pv }
-Write-Output $v
-"#;
-    let wv2_ver = run_powershell(wv2_script)
-        .ok()
-        .filter(|s| !s.is_empty());
-
-    let policy_script = r#"
-$e = Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -ErrorAction SilentlyContinue
-$u = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\EdgeUpdate' -ErrorAction SilentlyContinue
-[PSCustomObject]@{
-  sb = ($e.StartupBoostEnabled -eq 0)
-  bg = ($e.BackgroundModeEnabled -eq 0)
-  ub = ($u.DoNotUpdateToEdgeWithChromium -eq 1)
-} | ConvertTo-Json -Compress
-"#;
-    let pol: serde_json::Value = run_powershell(policy_script)
-        .ok()
-        .and_then(|j| serde_json::from_str(&j).ok())
-        .unwrap_or_default();
+    let wv2_ver = read_webview2_version();
+    let (startup_boost_disabled, background_mode_disabled, update_blocked) =
+        read_edge_policy_flags();
 
     EdgeStatus {
         edge_installed,
         edge_version,
         webview2_installed: wv2_ver.is_some(),
         webview2_version: wv2_ver,
-        startup_boost_disabled: pol.get("sb").and_then(|v| v.as_bool()).unwrap_or(false),
-        background_mode_disabled: pol.get("bg").and_then(|v| v.as_bool()).unwrap_or(false),
-        update_blocked: pol.get("ub").and_then(|v| v.as_bool()).unwrap_or(false),
+        startup_boost_disabled,
+        background_mode_disabled,
+        update_blocked,
         alternative_browsers: detect_alternative_browsers(),
     }
 }

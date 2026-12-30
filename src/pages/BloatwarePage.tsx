@@ -1,5 +1,5 @@
 import { CheckCircle2, Lock, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RiskBadge } from "../components/RiskBadge";
 import type { InstalledBloatwareView, Lang } from "../types";
 
@@ -15,8 +15,14 @@ export function BloatwarePage({ lang, items, busyId, onRemove }: Props) {
   const [removeProvisioned, setRemoveProvisioned] = useState(true);
   const [showRemoved, setShowRemoved] = useState(false);
 
-  const installedCount = items.filter((i) => i.installed).length;
-  const visible = showRemoved ? items : items.filter((i) => i.installed);
+  const installedCount = useMemo(
+    () => items.filter((i) => i.installed).length,
+    [items]
+  );
+  const visible = useMemo(
+    () => (showRemoved ? items : items.filter((i) => i.installed)),
+    [items, showRemoved]
+  );
 
   return (
     <div className="space-y-5">

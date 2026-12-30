@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+#[cfg(windows)]
+use winreg::enums::*;
+#[cfg(windows)]
+use winreg::RegKey;
+
 use crate::engine::backup::record_change;
 use crate::engine::catalog::{is_service_protected, load_services_catalog, ServiceCatalogItem};
 use crate::engine::ps::{ps_quote, run_powershell};
@@ -41,6 +46,25 @@ fn mode_to_registry_dword(mode: &str) -> Result<u32, String> {
         "disabled" => Ok(4),
         _ => Err(format!("Geçersiz hizmet başlangıç modu: {mode}")),
     }
+}
+
+#[cfg(windows)]
+fn read_service_start_mode_native(service_name: &str) -> &'static str {
+    let path = format!(r"SYSTEM\CurrentControlSet\Services\{service_name}");
+    match RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(&path)
+        .and_then(|k| k.get_value::<u32, _>("Start"))
+    {
+        Ok(2) => "auto",
+        Ok(3) => "manual",
+        Ok(4) => "disabled",
+        _ => "manual",
+    }
+}
+
+#[cfg(not(windows))]
+fn read_service_start_mode_native(_service_name: &str) -> &'static str {
+    "manual"
 }
 
 pub fn list_services_status() -> Result<Vec<ServiceStatusView>, String> {
@@ -113,19 +137,8 @@ pub fn set_service_mode_internal(
 
     let start_dword = mode_to_registry_dword(target_mode)?;
 
-    // Read previous Start value from Registry before changing
-    let prev_script = format!(
-        "$p = 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\' + {}; \
-         if (Test-Path $p) {{ (Get-ItemProperty -Path $p -Name Start -ErrorAction SilentlyContinue).Start }} else {{ '' }}",
-        ps_quote(service_name)
-    );
-    let prev_raw = run_powershell(&prev_script).unwrap_or_default();
-    let prev_mode = match prev_raw.trim() {
-        "2" => "auto",
-        "3" => "manual",
-        "4" => "disabled",
-        _ => "manual",
-    };
+    // Read previous Start value natively via winreg (<0.1 ms, zero extra PowerShell process)
+    let prev_mode = read_service_start_mode_native(service_name);
 
     let stop_block = if target_mode == "disabled" {
         if is_per_user {

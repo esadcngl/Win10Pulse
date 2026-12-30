@@ -1,5 +1,11 @@
 use serde::{Deserialize, Serialize};
-use sysinfo::{ProcessesToUpdate, System};
+use std::sync::OnceLock;
+use sysinfo::{CpuRefreshKind, MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System};
+
+#[cfg(windows)]
+use winreg::enums::*;
+#[cfg(windows)]
+use winreg::RegKey;
 
 use crate::engine::ps::run_powershell;
 
@@ -32,11 +38,22 @@ pub struct SystemOverview {
     pub disks: Vec<DiskSummary>,
 }
 
+static IS_ADMIN_CACHE: OnceLock<bool> = OnceLock::new();
+
+#[cfg(windows)]
 fn check_is_admin() -> bool {
-    let script = "([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)";
-    run_powershell(script)
-        .map(|s| s.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+    *IS_ADMIN_CACHE.get_or_init(|| {
+        // Native <0.1 ms admin check without spawning PowerShell:
+        // Opening HKLM\SYSTEM\CurrentControlSet\Services with KEY_SET_VALUE requires Administrator rights.
+        RegKey::predef(HKEY_LOCAL_MACHINE)
+            .open_subkey_with_flags(r"SYSTEM\CurrentControlSet\Services", KEY_SET_VALUE)
+            .is_ok()
+    })
+}
+
+#[cfg(not(windows))]
+fn check_is_admin() -> bool {
+    false
 }
 
 pub fn list_disk_summaries() -> Vec<DiskSummary> {
@@ -62,11 +79,9 @@ foreach ($v in $volumes) {
         indexing_enabled = [bool]$v.IndexingEnabled
     }
 }
-if ($result.Count -eq 0) { '[]' } else { @($result) | ConvertTo-Json -Compress -AsArray }
+if ($result.Count -eq 0) { '[]' } else { @($result) | ConvertTo-Json -Compress }
 "#;
-    // PowerShell 5.1 does not support -AsArray, so handle single object or array cleanly.
-    let ps51_script = script.replace("-AsArray", "");
-    match run_powershell(&ps51_script) {
+    match run_powershell(script) {
         Ok(json) if !json.is_empty() => {
             if json.starts_with('[') {
                 serde_json::from_str(&json).unwrap_or_default()
@@ -81,12 +96,18 @@ if ($result.Count -eq 0) { '[]' } else { @($result) | ConvertTo-Json -Compress -
 }
 
 pub fn get_system_overview() -> SystemOverview {
-    let mut sys = System::new_all();
+    let mut sys = System::new_with_specifics(
+        RefreshKind::nothing()
+            .with_cpu(CpuRefreshKind::everything())
+            .with_memory(MemoryRefreshKind::everything()),
+    );
+    std::thread::sleep(std::time::Duration::from_millis(120));
     sys.refresh_cpu_usage();
-    std::thread::sleep(std::time::Duration::from_millis(180));
-    sys.refresh_cpu_usage();
-    sys.refresh_memory();
-    sys.refresh_processes(ProcessesToUpdate::All, true);
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing().with_memory(),
+    );
 
     let cpu_brand = sys
         .cpus()

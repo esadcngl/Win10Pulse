@@ -52,10 +52,12 @@ jobs:
           Copy-Item -Path src-tauri/target/release/win10-pulse.exe -Destination release-assets/Win10Pulse-portable-x64.exe -ErrorAction SilentlyContinue
 
           Push-Location release-assets
-          Get-ChildItem -File | ForEach-Object {
-            $h = (Get-FileHash -Algorithm SHA256 $_.Name).Hash.ToLower()
-            "$h  $($_.Name)"
-          } | Out-File -Encoding utf8 SHA256SUMS.txt
+          $assets = Get-ChildItem -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' }
+          $lines = foreach ($file in $assets) {
+            $h = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLower()
+            "$h  $($file.Name)"
+          }
+          $lines | Out-File -Encoding utf8 SHA256SUMS.txt
           Get-Content SHA256SUMS.txt
           Pop-Location
 

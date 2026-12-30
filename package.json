@@ -1,7 +1,7 @@
 {
   "name": "win10-pulse",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source modular, hardware-aware, reversible Windows 10 optimization and debloating utility.",
   "type": "module",
   "scripts": {
